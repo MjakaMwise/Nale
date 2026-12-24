@@ -76,8 +76,9 @@ function renderUsers(){
     const li = document.createElement('li');
     li.className = 'user' + (selectedFilter===name ? ' active' : '');
     li.innerHTML = `<div class="avatar" style="background:${avatarFor(name)}"></div>
-                    <div class="meta"><div class="title">${name}</div>
+                    <div class="meta"><div class="title"></div>
                     <div class="sub">${formatTime(ts)}</div></div>`;
+    li.querySelector('.title').textContent = name;
     li.addEventListener('click', () => {
       selectedFilter = name;
       peerName.textContent = name;
@@ -93,7 +94,8 @@ function renderUsers(){
 function messageNode(name, text, ts){
   const el = document.createElement('div');
   el.className = 'msg right'; // all to the right as requested
-  el.innerHTML = `<div class="meta">${name} • ${formatTime(ts)}</div><div class="bubble"></div>`;
+  el.innerHTML = '<div class="meta"></div><div class="bubble"></div>';
+  el.querySelector('.meta').textContent = `${name} • ${formatTime(ts)}`;
   el.querySelector('.bubble').textContent = text;
   return el;
 }
