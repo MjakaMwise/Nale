@@ -199,6 +199,33 @@ test('Offline is shown, and the messages go out when the internet is back', asyn
   await shows('all arrived in order', () => texts(reader), typed);
 });
 
+test('A message is there once when the connection breaks before the answer', async () => {
+  const page = await visitor(browser);
+  let breakIt = false;
+  await page.context().routeWebSocket(/\.ws\?/, socket => {
+    const server = socket.connectToServer();
+    let broken = false;
+    socket.onMessage(data => {
+      server.send(data);
+      if (!breakIt || !String(data).includes('Only once')) return;
+      breakIt = false;
+      broken = true;                 // the server gets the message, the page never hears of it
+      setTimeout(() => { socket.close(); server.close(); }, 1000);
+    });
+    server.onMessage(data => { if (!broken) socket.send(data); });
+  });
+  await page.goto(site.url);
+  await askToJoin(page, 'Amina');
+  await page.waitForSelector('#join', { state: 'hidden' });
+  breakIt = true;
+  await write(page, 'Only once');
+  await shows('it was sent', () => page.locator('#messages time').allInnerTexts().then(all => all.map(time => /^\d\d:\d\d$/.test(time))), [true]);
+  assert.equal(breakIt, false);
+  assert.deepEqual(await texts(page), ['Only once']);
+  assert.equal(await page.isVisible('#notice'), false);
+  assert.equal(await page.inputValue('#msgInput'), '');
+});
+
 test('The theme is remembered', async () => {
   const page = await joinAs('Amina');
   await page.click('#themeBtn');

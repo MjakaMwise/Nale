@@ -224,12 +224,19 @@ async function logout(){
   location.reload();
 }
 
+// When the connection breaks before the answer of the server is here, Firebase sends the
+// message again, and the rules refuse the second one. Then the first one has arrived.
+function hasArrived(id){
+  return newest().once('value').then(feed => feed.hasChild(id), () => false);
+}
+
 // Messages: one listener for the whole feed, everything on the page is drawn from MESSAGES
 let watching = false;
+function newest(){ return db.ref('chats').orderByChild('timestamp').limitToLast(MAX_MESSAGES); }
 function watchChat(){
   if(watching) return;
   watching = true;
-  const feed = db.ref('chats').orderByChild('timestamp').limitToLast(MAX_MESSAGES);
+  const feed = newest();
   const keep = snap => {
     const {name, message, timestamp} = snap.val() || {};
     if(!name || typeof name !== 'string' || typeof message !== 'string' || typeof timestamp !== 'number') return;
@@ -262,6 +269,7 @@ async function sendMessage(){
   try{
     await write({ ...holdName(currentName), [`chats/${id}`]: { name: currentName, message: text, timestamp: NOW } });
   }catch{
+    if(await hasArrived(id)) return;
     MESSAGES.delete(id);
     if(!msgInput.value){ msgInput.value = text; sendBtn.disabled = false; }
     say('Your message was not sent. Please try again.');
