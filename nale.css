@@ -1,7 +1,7 @@
 :root{
   --bg: #0b0e1a;
   --text: #e6e9f0;
-  --muted: #a3adc2;
+  --muted: #c0c8da;
   --glass: rgba(255,255,255,0.08);
   --glass-2: rgba(255,255,255,0.12);
   --border: rgba(255,255,255,0.14);
@@ -19,6 +19,8 @@ body.theme-light{
   --border: rgba(0,0,0,0.08);
 }
 *{box-sizing:border-box}
+[hidden]{ display:none !important }
+input::placeholder{ color:var(--muted); opacity:1 }
 html,body{height:100%}
 body{
   margin:0; color:var(--text);
@@ -97,7 +99,7 @@ body{
 }
 .shell.ready{ opacity:1; transform:none }
 
-.pane{ border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+.pane{ min-width:0; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
 .pane-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background: rgba(255,255,255,.05); border-bottom:1px solid var(--border) }
 .actions{ display:flex; gap:8px }
 .icon-btn{ border:1px solid var(--border); background: rgba(255,255,255,.08); color:var(--text); padding:8px 10px; border-radius:10px; cursor:pointer; transition: transform .18s ease, background .25s ease }
@@ -106,17 +108,22 @@ body{
 .search{ padding:10px 12px }
 .search input{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background: rgba(255,255,255,.08); color:var(--text); outline:none }
 
-.list{ list-style:none; padding:8px; margin:0; overflow:auto }
-.user{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; cursor:pointer; transition: background .2s ease, transform .18s ease }
+.list{ flex:1; list-style:none; padding:8px; margin:0; overflow:auto }
+.user{ width:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; cursor:pointer; transition: background .2s ease, transform .18s ease }
 .user:hover{ background: rgba(255,255,255,.10); transform: translateY(-1px) }
 .user.active{ background: linear-gradient(90deg, rgba(124,92,255,.28), rgba(124,92,255,.1)) }
-.avatar{ width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #444,#222) }
+.avatar{ flex:none; width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #444,#222) }
 .avatar.xl{ width:64px; height:64px }
+.note{ font-size:12px; line-height:1.45; opacity:.85 }
+.pane.left .note{ margin:0; padding:10px 14px; border-top:1px solid var(--border) }
+.empty{ padding:12px 10px; color:var(--muted); font-size:14px; text-align:center }
 
-.chat-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background: rgba(255,255,255,.05); border-bottom:1px solid var(--border) }
-.peer{ display:flex; align-items:center; gap:10px }
-.title{ font-weight:700 }
-.sub{ font-size:12px; color:var(--muted) }
+.chat-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; background: rgba(255,255,255,.05); border-bottom:1px solid var(--border) }
+.chat-head .right{ flex:none; display:flex; align-items:center; gap:8px }
+.peer{ min-width:0; display:flex; align-items:center; gap:10px }
+.peer .meta, .user .meta{ min-width:0 }
+.title{ font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sub{ font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .chip{ font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--border) }
 .live{ background: rgba(0,229,255,.15); border-color: rgba(0,229,255,.35) }
 
@@ -129,17 +136,21 @@ body{
 }
 @keyframes pop{ from{ transform: translateY(6px); opacity:0 } to{ transform:none; opacity:1 } }
 
-/* All messages grouped to the right as requested */
+/* Own messages on the right in colour, those of others on the left */
 .msg.right{ align-self:flex-end; background: linear-gradient(180deg, rgba(124,92,255,.35), rgba(124,92,255,.18)) }
+.msg.left{ align-self:flex-start; background: var(--glass) }
 .msg .meta{ font-size:11px; color:var(--muted); margin-bottom:4px }
-.msg .bubble{ font-size:14px; line-height:1.45 }
+.msg .who{ font-weight:600; color:var(--text) }
+.msg .bubble{ font-size:14px; line-height:1.45; overflow-wrap:anywhere }
+.day{ align-self:center; padding:4px 12px; border-radius:999px; border:1px solid var(--border); background:var(--glass); color:var(--muted); font-size:12px }
 
 .inline-loader{ display:grid; place-items:center; padding:12px }
 .inline-loader.hidden{ display:none }
 .spinner{ width:34px; height:34px; border-radius:50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent); animation: spin .9s linear infinite }
 
+.notice{ margin:0; padding:8px 14px; border-top:1px solid var(--border); background: rgba(255,77,109,.22); font-size:13px }
 .composer{ display:flex; gap:10px; padding:12px; border-top:1px solid var(--border); background: rgba(255,255,255,.04) }
-.composer input{ flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background: rgba(255,255,255,.1); color:var(--text); outline:none }
+.composer input{ flex:1; min-width:0; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background: rgba(255,255,255,.1); color:var(--text); outline:none }
 .send{ padding:10px 14px; border-radius:12px; background: linear-gradient(180deg, var(--accent), #6a49ff); color:white; border:0; cursor:pointer; opacity:.8; transition: transform .18s ease, filter .25s ease, opacity .2s ease }
 .send:enabled{ opacity:1 }
 .send:hover{ transform: translateY(-1px) scale(1.02); filter: brightness(1.05) }
@@ -161,11 +172,31 @@ body{
 .join .card h1{ margin:0 0 8px }
 .join .card p{ color:var(--muted); margin:0 0 16px }
 .join .card input{ width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background: rgba(255,255,255,.1); color:var(--text); outline:none; margin-bottom:12px }
+.join .card .error{ color:var(--text); background: rgba(255,77,109,.28); border-radius:10px; padding:8px 12px; margin:0 0 12px; font-size:14px }
+.join .card .note{ color:var(--text); margin:16px 0 0 }
 .primary{ padding:10px 14px; border-radius:12px; background: linear-gradient(180deg, var(--accent-2), #08baff); color:#00121a; border:0; cursor:pointer; font-weight:700 }
 
 /* Responsive */
+.phone-only{ display:none }
 @media (max-width: 980px){
-  .shell{ grid-template-columns: 72px 1fr; }
+  .shell{ grid-template-columns: 240px 1fr; }
   .pane.right{ display:none }
   .pane.left .pane-head h2{ font-size:16px }
+}
+/* Phone: the chat and the participants are two screens */
+@media (max-width: 700px){
+  .shell{ grid-template-columns: 1fr; width:100%; height:100vh; height:100dvh; margin:0; padding:8px; border:0; border-radius:0 }
+  .phone-only{ display:inline-block }
+  span.phone-only{ display:inline }
+  .pane.left{ display:none }
+  .shell.people .pane.left{ display:flex }
+  .shell.people .pane.middle{ display:none }
+  .pane-head{ flex-wrap:wrap; gap:8px }
+  .pane-head h2{ margin:0 }
+  .icon-btn{ min-height:40px }
+  .send{ min-width:48px }
+  .msg{ max-width:85% }
+  .msg .bubble{ font-size:15px }
+  /* An iPhone zooms in on text boxes with smaller letters */
+  .search input, .composer input, .join .card input{ font-size:16px }
 }

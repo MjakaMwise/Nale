@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
   <title>Nale V3</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="nale.css" />
@@ -30,19 +30,21 @@
 
   <!-- App Shell -->
   <div class="shell glass">
-    <!-- Left: Participants -->
+    <!-- Left: Participants (a screen of its own on a phone) -->
     <aside class="pane left glass">
       <header class="pane-head">
         <h2>Participants</h2>
         <div class="actions">
-          <button id="themeBtn" class="icon-btn" title="Toggle theme">🌓</button>
-          <button id="logoutBtn" class="icon-btn" title="Logout">⎋</button>
+          <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">🌓</button>
+          <button id="logoutBtn" class="icon-btn" title="Log out" aria-label="Log out">⎋<span class="phone-only">&nbsp;Log out</span></button>
+          <button id="chatBtn" class="icon-btn phone-only">Back to chat</button>
         </div>
       </header>
       <div class="search">
-        <input id="searchUsers" type="text" placeholder="Search users…" />
+        <input id="searchUsers" type="search" placeholder="Search users…" aria-label="Search users" />
       </div>
       <ul id="userList" class="list"></ul>
+      <p class="note">There are no accounts here. Names are not checked, so a name does not prove who is writing.</p>
     </aside>
 
     <!-- Middle: Chat (filtered by selected user) -->
@@ -56,20 +58,23 @@
           </div>
         </div>
         <div class="right">
-          <span class="chip live">LIVE</span>
+          <button id="allBtn" class="icon-btn" hidden>All messages</button>
+          <button id="peopleBtn" class="icon-btn phone-only">People</button>
+          <span id="liveChip" class="chip">CONNECTING</span>
         </div>
       </header>
 
-      <section id="messages" class="messages" aria-live="polite">
-        <div id="inlineLoader" class="inline-loader hidden">
+      <section id="messages" class="messages" role="log" aria-live="polite">
+        <div id="inlineLoader" class="inline-loader">
           <div class="spinner"></div>
         </div>
       </section>
 
-      <footer class="composer">
-        <input id="msgInput" type="text" maxlength="1000" placeholder="Type a message…" />
-        <button id="sendBtn" class="send" disabled>➤</button>
-      </footer>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <form id="composer" class="composer">
+        <input id="msgInput" type="text" maxlength="1000" placeholder="Type a message…" aria-label="Message" autocomplete="off" enterkeyhint="send" />
+        <button id="sendBtn" class="send" title="Send" aria-label="Send" disabled>➤</button>
+      </form>
     </main>
 
     <!-- Right: Current user details -->
@@ -88,7 +93,7 @@
         <h3>Tips</h3>
         <ul>
           <li>Press <kbd>Enter</kbd> to send.</li>
-          <li>Select User From the left to view messages</li>
+          <li>Select a user on the left to see only their messages. Press <b>All messages</b> to go back.</li>
           <li>Use the 🌓 button to switch themes.</li>
         </ul>
       </section>
@@ -96,16 +101,17 @@
   </div>
 
   <!-- Join Dialog -->
-  <div id="join" class="join glass">
-    <div class="card">
+  <div id="join" class="join glass" hidden>
+    <form id="joinForm" class="card">
       <h1>Nale V3</h1>
       <p>Enter Name to Proceed.</p>
-      <input id="nameInput" type="text" maxlength="15" placeholder="Your name" />
+      <input id="nameInput" type="text" maxlength="15" placeholder="Your name" aria-label="Your name" autocomplete="nickname" />
+      <p id="joinError" class="error" role="alert" hidden></p>
       <button id="joinBtn" class="primary" disabled>Join</button>
-    </div>
+      <p class="note">There are no accounts here and nobody checks names, so a name does not prove who is writing. Everybody can read this chat, and a message cannot be taken back.</p>
+    </form>
   </div>
 
   <script src="nale.js"></script>
 </body>
 </html>
->
